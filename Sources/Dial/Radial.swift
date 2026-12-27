@@ -431,7 +431,12 @@ struct WheelFace: View {
                             else { Circle().fill(Color(nsColor:.windowBackgroundColor)).overlay(Circle().stroke(.primary.opacity(0.16))) }
                         }
                         .contentShape(Circle())
-                Button { select(i) } label: {
+                let label = item.map(wheel.profile.menuTitle) ?? tr("Close menu")
+                let preview = item.map { tr("Preview ") + wheel.profile.menuTitle($0) + tr(". Right-click to edit.") }
+                let hint = editor == nil ? "" : (preview ?? tr("Preview closing the menu"))
+                let mask: GestureMask = reorder != nil && item != nil ? .all : .subviews
+                let layer: Double = drag?.source == i || arriving ? 2 : (origin != nil ? 1 : 0)
+                let button = Button { select(i) } label: {
                     icon.opacity(drag?.source == i ? 0.35 : 1)
                         .overlay {
                             if let drag, drag.source == i {
@@ -439,21 +444,21 @@ struct WheelFace: View {
                                     .offset(drag.offset).allowsHitTesting(false)
                             }
                         }
-                }.buttonStyle(.plain).accessibilityLabel(item.map(wheel.profile.menuTitle) ?? tr("Close menu"))
-                    .buttonHint(editor == nil ? "" : item.map { tr("Preview ") + wheel.profile.menuTitle($0) + tr(". Right-click to edit.") } ?? tr("Preview closing the menu"))
+                }.buttonStyle(.plain).accessibilityLabel(label)
+                    .buttonHint(hint)
                     .overlay {
                         if target {
                             Circle().stroke(Color.accentColor,lineWidth:2.5).padding(-4).shadow(color:.accentColor,radius:3)
                         }
                     }
-                    .highPriorityGesture(movement(i),including:reorder != nil && item != nil ? .all : .subviews)
+                button.highPriorityGesture(movement(i),including:mask)
                     .modifier(WheelItemMenu(editor:editor,item:item,profile:wheel.profile))
                     .modifier(RingPosition(animatableData:wheel.angle(at:i),
                         start:origin.map { wheel.angle(at:$0) }, end:wheel.angle(at:i),
                         lane:arriving ? 15 : -15))
                     .transition(.offset(x:-position.width*0.25, y:-position.height*0.25)
                         .combined(with:.opacity))
-                    .zIndex(drag?.source == i || arriving ? 2 : origin != nil ? 1 : 0)
+                    .zIndex(layer)
             }
             VStack(spacing:3) {
                 let swap = drag.flatMap { $0.target == $0.source ? nil : $0.target }.flatMap { wheel.item(at:$0) }
