@@ -65,4 +65,7 @@ if ! mv "$app" "$output/Dial.app"; then
   [[ ! -e "$stage/previous.app" ]] || mv "$stage/previous.app" "$output/Dial.app"
   exit 1
 fi
+# Synced folders may attach Finder metadata when the bundle moves.
+xattr -dr com.apple.FinderInfo "$output/Dial.app" 2>/dev/null || true
+codesign --verify --all-architectures --strict "$output/Dial.app"
 echo "Built $output/Dial.app"
