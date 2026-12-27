@@ -38,6 +38,7 @@ Requires a Bluetooth Surface Dial and macOS 14 or newer. The universal build con
 - **Radial menu** — add actions between icons, swap them by dragging, and customize labels and SF Symbols. The close button stays at the bottom.
 - **Feedback** — choose up to three pulses, change the interval or turn vibration off. Standard actions share rules. Each recorded shortcut has its own settings.
 - **Volume** — adjust sensitivity, acceleration, linear or logarithmic response, and snapping to full or half segments.
+- **Launch at login** — enable it in the Dial menu or **Settings → Setup** to start quietly in the menu bar. Available in the source build after v0.1.0.
 - **Theme** — choose System, Light or Dark in **Settings → Setup** or the menu bar’s **Theme** submenu. Available in the source build after v0.1.0.
 - **Languages** — English, Russian, German, Spanish and French. The primary system language is used when supported.
 

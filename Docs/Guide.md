@@ -22,6 +22,10 @@ Extract the ZIP, put Dial.app in Applications and open it there. Closing Setting
 3. In Dial, open **Settings → Setup** and enable Dial. Turn the knob and watch the preview. Wake a sleeping Dial by pressing or turning it.
 4. If input is blocked, review Input Monitoring in macOS Privacy & Security. To send shortcuts and other simulated input, review Accessibility. Quit and reopen Dial after changes.
 
+## Launch at login
+
+In builds from source after v0.1.0, move Dial.app to Applications and open it there. Turn on **Settings → Setup → Launch at login** or choose **Launch at login** from the Dial menu in the menu bar. A checkmark means automatic launch is enabled. If prompted, allow Dial in Login Items in System Settings. At your next login, Dial starts in the menu bar. Turn the switch off to stop future automatic launches.
+
 ## Choose a theme
 
 In builds from source after v0.1.0, open **Settings → Setup → Theme** or **Dial → Theme** in the menu bar. **System** follows macOS automatically. **Light** and **Dark** apply to Dial only. The choice applies to all profiles and persists after restarting.

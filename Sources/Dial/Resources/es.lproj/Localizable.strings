@@ -274,3 +274,9 @@
 "Follow the macOS appearance automatically." = "Usar automáticamente la apariencia de macOS.";
 "Always use the light theme in Dial." = "Usar siempre el tema claro en Dial.";
 "Always use the dark theme in Dial." = "Usar siempre el tema oscuro en Dial.";
+"Launch at login" = "Abrir al iniciar sesión";
+"Start Dial in the menu bar when you sign in to your Mac." = "Iniciar Dial en la barra de menús al iniciar sesión en el Mac.";
+"Allow Dial in Login Items to start it automatically." = "Permite que Dial se abra automáticamente en Ítems de inicio.";
+"Move Dial to Applications and reopen it to set up automatic launch." = "Mueve Dial a Aplicaciones y vuelve a abrirlo para configurar el inicio automático.";
+"Open Login Items" = "Abrir ítems de inicio";
+"Open Login Items in System Settings." = "Abrir Ítems de inicio en Ajustes del Sistema.";

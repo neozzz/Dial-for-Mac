@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import ServiceManagement
 
 final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMenuDelegate {
     @Published var theme = AppTheme.saved() {
@@ -32,6 +33,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         objectWillChange.send()
     }
 
+    let loginItem = LoginItemState()
     let input = DialInput()
     var bar: NSStatusItem!
     var window: NSWindow?
@@ -94,7 +96,8 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
             self.buttonDown = down
         }
         input.start()
-        if !UserDefaults.standard.bool(forKey:"opened") || CommandLine.arguments.contains("--settings") {
+        let firstLaunch = !UserDefaults.standard.bool(forKey:"opened")
+        if CommandLine.arguments.contains("--settings") || (firstLaunch && SMAppService.mainApp.status != .enabled) {
             settings()
             UserDefaults.standard.set(true,forKey:"opened")
         }
@@ -258,6 +261,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         populate(menu,[.quieter,.louder,.play,.mute,.previous,.next])
         menu.addItem(.separator())
         menu.addItem(withTitle:enabled ? tr("Pause Dial") : tr("Resume Dial"),action:#selector(toggle),keyEquivalent:"").target = self
+        menu.addItem(loginItem.menuItem())
         menu.addItem(themeMenuItem())
         menu.addItem(withTitle:tr("Settings…"),action:#selector(settings),keyEquivalent:",").target = self
         menu.addItem(withTitle:tr("Help"),action:#selector(showHelp),keyEquivalent:"").target = self

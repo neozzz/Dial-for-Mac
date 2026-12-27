@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
@@ -146,3 +147,22 @@ for (theme, name) in [(AppTheme.light, NSAppearance.Name.aqua), (.dark, .darkAqu
 }
 controller.theme = previousTheme
 print("Theme menu, checkmarks, app appearance and stored selection passed")
+
+final class MenuLoginService: LoginService {
+    var status = SMAppService.Status.notRegistered
+    func register() throws { status = .enabled }
+    func unregister() throws { status = .notRegistered }
+}
+let service = MenuLoginService()
+let login = LoginItemState(service: service)
+let entry = login.menuItem()
+precondition(entry.state == .off && entry.title == tr("Launch at login"))
+precondition(app.sendAction(entry.action!, to: entry.target, from: entry))
+precondition(login.enabled && entry.state == .on && login.menuItem().state == .on)
+precondition(app.sendAction(entry.action!, to: entry.target, from: entry))
+precondition(!login.enabled && entry.state == .off)
+service.status = .enabled
+precondition(login.menuItem().state == .on)
+login.setEnabled(false)
+precondition(login.menuItem().state == .off)
+print("Login item menu action, settings sync and external changes passed")

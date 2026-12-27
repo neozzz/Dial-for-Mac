@@ -1,4 +1,5 @@
 import Foundation
+import ServiceManagement
 var decoder = DialDecoder()
 func check(_ down: UInt8, _ step: UInt8, _ time: Double, _ expected: [Gesture]) {
     let events = [1,down,step,0].withUnsafeBufferPointer {
@@ -346,3 +347,52 @@ AppTheme.system.save(in:themeDefaults)
 precondition(themeDefaults.object(forKey:AppTheme.key) == nil)
 themeDefaults.removePersistentDomain(forName:themeSuite)
 print("Theme persistence, system reset and invalid value fallback passed")
+
+final class TestLoginService: LoginService {
+    var status = SMAppService.Status.notRegistered
+    var nextStatus = SMAppService.Status.enabled
+    var fail = false
+    var registrations = 0
+    func register() throws {
+        registrations += 1
+        if fail { throw CocoaError(.fileWriteNoPermission) }
+        status = nextStatus
+    }
+    func unregister() throws {
+        if fail { throw CocoaError(.fileWriteNoPermission) }
+        status = .notRegistered
+    }
+}
+let loginService = TestLoginService()
+let login = LoginItemState(service:loginService)
+login.refresh()
+precondition(!login.enabled && loginService.registrations == 0)
+login.setEnabled(true)
+login.setEnabled(true)
+precondition(login.enabled && loginService.registrations == 1)
+loginService.fail = true
+login.setEnabled(false)
+precondition(login.enabled && login.error != nil)
+loginService.fail = false
+login.setEnabled(false)
+precondition(!login.enabled && login.error == nil)
+loginService.nextStatus = .requiresApproval
+login.setEnabled(true)
+login.setEnabled(true)
+precondition(!login.enabled && login.status == .requiresApproval && loginService.registrations == 2)
+loginService.status = .enabled
+login.refresh()
+precondition(login.enabled)
+loginService.status = .notRegistered
+login.refresh()
+loginService.fail = true
+login.setEnabled(true)
+precondition(!login.enabled && login.error != nil)
+print("Login registration, removal, approval, external changes and errors passed")
+loginService.status = .notFound
+loginService.fail = false
+login.refresh()
+precondition(!login.enabled && login.error == nil)
+loginService.nextStatus = .enabled
+login.setEnabled(true)
+precondition(login.enabled && login.error == nil)

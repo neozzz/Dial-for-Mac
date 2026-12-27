@@ -219,6 +219,7 @@ struct GlobalSettings: View {
                                 .labelsHidden()
                                 .buttonHint(tr("Pause or resume Dial controls for all profiles."))
                         }
+                        LoginItemRow(item:model.loginItem)
                         Link(tr("Bluetooth settings"),destination:URL(string:"x-apple.systempreferences:com.apple.BluetoothSettings")!)
                         Link(tr("Input Monitoring"),destination:URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
                         Link(tr("Accessibility"),destination:URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
