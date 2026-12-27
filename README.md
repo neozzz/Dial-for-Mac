@@ -44,7 +44,7 @@ Requires a Bluetooth Surface Dial and macOS 14 or newer. The universal build con
 
 ## Privacy and limitations
 
-Dial reads the paired device through IOKit and uses the foreground app’s bundle identifier to pick a profile. Profile settings and recorded key combinations stay in local macOS preferences. Dial has no analytics, accounts, remote service or automatic updater. Avoid recording sensitive keystrokes.
+Dial reads the paired device through IOKit and uses the foreground app’s bundle identifier to pick a profile. Profile settings and recorded key combinations stay in local macOS preferences. Dial has no analytics or accounts. In builds from source after v0.1.0, **Check for Updates…** contacts the public GitHub Releases API. You can opt into daily checks in **Settings → Setup**. GitHub receives ordinary connection metadata such as your IP address. Dial sends no profiles, gestures or shortcuts and never installs updates automatically. Avoid recording sensitive keystrokes.
 
 Dial requests exclusive access to the device. Quit from the menu bar before using another Dial utility. Volume support depends on the output device. The optional volume indicator uses a private macOS interface that can change between releases. See [troubleshooting](Docs/Guide.md#troubleshooting).
 

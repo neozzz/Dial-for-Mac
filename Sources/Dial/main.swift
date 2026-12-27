@@ -33,6 +33,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         objectWillChange.send()
     }
 
+    let updates = UpdateChecker()
     let loginItem = LoginItemState()
     let input = DialInput()
     var bar: NSStatusItem!
@@ -96,6 +97,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
             self.buttonDown = down
         }
         input.start()
+        updates.schedule()
         let firstLaunch = !UserDefaults.standard.bool(forKey:"opened")
         if CommandLine.arguments.contains("--settings") || (firstLaunch && SMAppService.mainApp.status != .enabled) {
             settings()
@@ -264,6 +266,11 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         menu.addItem(loginItem.menuItem())
         menu.addItem(themeMenuItem())
         menu.addItem(withTitle:tr("Settings…"),action:#selector(settings),keyEquivalent:",").target = self
+        if let tag = updates.available {
+            menu.addItem(withTitle:tr("Dial %@ is available.", tag),action:#selector(openUpdate),keyEquivalent:"").target = self
+        }
+        menu.addItem(withTitle:tr(updates.checking ? "Checking for updates…" : "Check for Updates…"),
+                     action:updates.checking ? nil : #selector(checkForUpdates),keyEquivalent:"").target = self
         menu.addItem(withTitle:tr("Help"),action:#selector(showHelp),keyEquivalent:"").target = self
         menu.addItem(withTitle:tr("Quit Dial"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
     }

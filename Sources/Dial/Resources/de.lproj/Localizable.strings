@@ -280,3 +280,16 @@
 "Move Dial to Applications and reopen it to set up automatic launch." = "Verschiebe Dial in „Programme“ und öffne die App erneut, um den automatischen Start einzurichten.";
 "Open Login Items" = "Anmeldeobjekte öffnen";
 "Open Login Items in System Settings." = "Anmeldeobjekte in den Systemeinstellungen öffnen.";
+"Checking for updates…" = "Suche nach Updates…";
+"Could not check GitHub for updates. Try again later." = "Die Suche nach Updates auf GitHub ist fehlgeschlagen. Versuche es später erneut.";
+"Dial %@ is available." = "Dial %@ ist verfügbar.";
+"Dial %@ is up to date." = "Dial %@ ist auf dem neuesten Stand.";
+"Installed version: %@" = "Installierte Version: %@";
+"Check for updates automatically" = "Automatisch nach Updates suchen";
+"Check GitHub Releases daily. Nothing is installed automatically." = "Täglich auf GitHub nach Updates suchen. Die Installation erfolgt manuell.";
+"Last checked: %@" = "Zuletzt geprüft: %@";
+"View on GitHub" = "Auf GitHub ansehen";
+"Open the release page in your browser." = "Die Release-Seite im Browser öffnen.";
+"Check now" = "Jetzt prüfen";
+"Check GitHub for a newer version of Dial." = "Auf GitHub nach einer neueren Version von Dial suchen.";
+"Check for Updates…" = "Nach Updates suchen…";

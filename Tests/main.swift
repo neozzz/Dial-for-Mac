@@ -396,3 +396,64 @@ precondition(!login.enabled && login.error == nil)
 loginService.nextStatus = .enabled
 login.setEnabled(true)
 precondition(login.enabled && login.error == nil)
+
+precondition(GitHubRelease.newer("v0.10.0", than:"0.9.9"))
+precondition(!GitHubRelease.newer("v1.0.0", than:"1.0.0"))
+precondition(!GitHubRelease.newer("v1.0.0", than:"1.0.1"))
+for tag in ["v2.0.0-beta.1", "1.0", "v2..1", "2.0.0/path", "other", "-1.0.0"] {
+    precondition(GitHubRelease.components(tag) == nil)
+}
+for response in [#"{"tag_name":"v1.0.0","draft":true,"prerelease":false}"#,
+                 #"{"tag_name":"v1.0.0","draft":false,"prerelease":true}"#, "{}"] {
+    precondition(GitHubRelease.version(from:Data(response.utf8)) == nil)
+}
+let now = Date()
+precondition(UpdateChecker.delay(since:now.addingTimeInterval(-3600), now:now) == 82800)
+precondition(UpdateChecker.delay(since:now.addingTimeInterval(-90000), now:now) == 0)
+precondition(UpdateChecker.delay(since:now.addingTimeInterval(60), now:now) == 0)
+
+final class TestReleaseProtocol: URLProtocol {
+    static var requests = 0
+    override class func canInit(with request:URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request:URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        precondition(request.url == UpdateChecker.endpoint && request.httpMethod == "GET")
+        Self.requests += 1
+        let code = Self.requests == 1 ? 200 : 403
+        let response = HTTPURLResponse(url:request.url!,statusCode:code,httpVersion:nil,headerFields:nil)!
+        client?.urlProtocol(self,didReceive:response,cacheStoragePolicy:.notAllowed)
+        client?.urlProtocol(self,didLoad:Data(#"{"tag_name":"v0.2.0","draft":false,"prerelease":false}"#.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+let updateSuite = "DialUpdates." + UUID().uuidString
+let updateDefaults = UserDefaults(suiteName:updateSuite)!
+let config = URLSessionConfiguration.ephemeral
+config.protocolClasses = [TestReleaseProtocol.self]
+let testSession = URLSession(configuration:config)
+let checker = UpdateChecker(defaults:updateDefaults,session:testSession,installed:"0.1.0")
+func waitForUpdate() {
+    let end = Date().addingTimeInterval(5)
+    while checker.checking && Date() < end { RunLoop.main.run(until:Date().addingTimeInterval(0.01)) }
+    precondition(!checker.checking)
+}
+checker.schedule()
+precondition(!checker.automatic && !checker.checking)
+checker.automatic = true
+precondition(checker.checking)
+var delivered = false
+checker.check { delivered = true }
+waitForUpdate()
+precondition(delivered && checker.available == "v0.2.0" && TestReleaseProtocol.requests == 1)
+let restoredChecker = UpdateChecker(defaults:updateDefaults,session:testSession,installed:"0.2.0")
+restoredChecker.schedule()
+precondition(restoredChecker.automatic && !restoredChecker.checking && restoredChecker.available == nil)
+restoredChecker.automatic = false
+checker.automatic = false
+let previousCheck = checker.lastCheck
+checker.check()
+waitForUpdate()
+precondition(checker.failed && checker.lastCheck == previousCheck && TestReleaseProtocol.requests == 2)
+updateDefaults.removePersistentDomain(forName:updateSuite)
+print("GitHub release parsing, scheduling, manual checks, persistence and HTTP errors passed")

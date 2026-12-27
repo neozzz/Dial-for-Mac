@@ -280,3 +280,16 @@
 "Move Dial to Applications and reopen it to set up automatic launch." = "Move Dial to Applications and reopen it to set up automatic launch.";
 "Open Login Items" = "Open Login Items";
 "Open Login Items in System Settings." = "Open Login Items in System Settings.";
+"Checking for updates…" = "Checking for updates…";
+"Could not check GitHub for updates. Try again later." = "Could not check GitHub for updates. Try again later.";
+"Dial %@ is available." = "Dial %@ is available.";
+"Dial %@ is up to date." = "Dial %@ is up to date.";
+"Installed version: %@" = "Installed version: %@";
+"Check for updates automatically" = "Check for updates automatically";
+"Check GitHub Releases daily. Nothing is installed automatically." = "Check GitHub Releases daily. Nothing is installed automatically.";
+"Last checked: %@" = "Last checked: %@";
+"View on GitHub" = "View on GitHub";
+"Open the release page in your browser." = "Open the release page in your browser.";
+"Check now" = "Check now";
+"Check GitHub for a newer version of Dial." = "Check GitHub for a newer version of Dial.";
+"Check for Updates…" = "Check for Updates…";

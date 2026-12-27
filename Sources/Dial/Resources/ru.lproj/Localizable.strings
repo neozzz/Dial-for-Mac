@@ -280,3 +280,16 @@
 "Move Dial to Applications and reopen it to set up automatic launch." = "Переместите Dial в папку «Программы» и откройте его снова для настройки автозапуска.";
 "Open Login Items" = "Открыть объекты входа";
 "Open Login Items in System Settings." = "Открыть раздел «Объекты входа» в системных настройках.";
+"Checking for updates…" = "Проверка обновлений…";
+"Could not check GitHub for updates. Try again later." = "Не удалось проверить обновления на GitHub. Повторите попытку позже.";
+"Dial %@ is available." = "Доступна версия Dial %@.";
+"Dial %@ is up to date." = "Установлена актуальная версия Dial %@.";
+"Installed version: %@" = "Установленная версия: %@";
+"Check for updates automatically" = "Автоматически проверять обновления";
+"Check GitHub Releases daily. Nothing is installed automatically." = "Проверять GitHub Releases раз в сутки. Обновления устанавливаются вручную.";
+"Last checked: %@" = "Последняя проверка: %@";
+"View on GitHub" = "Открыть на GitHub";
+"Open the release page in your browser." = "Открыть страницу релиза в браузере.";
+"Check now" = "Проверить сейчас";
+"Check GitHub for a newer version of Dial." = "Проверить, есть ли новая версия Dial на GitHub.";
+"Check for Updates…" = "Проверить обновления…";

@@ -22,6 +22,12 @@ Extract the ZIP, put Dial.app in Applications and open it there. Closing Setting
 3. In Dial, open **Settings → Setup** and enable Dial. Turn the knob and watch the preview. Wake a sleeping Dial by pressing or turning it.
 4. If input is blocked, review Input Monitoring in macOS Privacy & Security. To send shortcuts and other simulated input, review Accessibility. Quit and reopen Dial after changes.
 
+## Updates
+
+In builds from source after v0.1.0, choose **Check for Updates…** in the Dial menu or **Check now** in **Settings → Setup**. Enable **Check for updates automatically** to check daily while Dial runs. The first check runs when enabled unless there is a recent result. Failed background checks retry after an hour. Automatic checks are off by default.
+
+When a newer stable release is available, open its GitHub page from Setup or the Dial menu. Follow the download verification instructions above. Dial never downloads or installs a new app automatically.
+
 ## Launch at login
 
 In builds from source after v0.1.0, move Dial.app to Applications and open it there. Turn on **Settings → Setup → Launch at login** or choose **Launch at login** from the Dial menu in the menu bar. A checkmark means automatic launch is enabled. If prompted, allow Dial in Login Items in System Settings. At your next login, Dial starts in the menu bar. Turn the switch off to stop future automatic launches.
