@@ -44,6 +44,6 @@ Dial requests exclusive access to the device. Quit from the menu bar before usin
 
 ## Credits and license
 
-Independent project by **neozzz**. Microsoft and Apple do not sponsor or endorse this project. [mac-dial](https://github.com/andreasjhkarlsson/mac-dial) and [surface-dial-rust](https://github.com/Dicklesworthstone/surface-dial-rust) were useful references. Dial builds with system frameworks and no external package dependencies.
+Independent project by **neozzz**. Microsoft and Apple do not sponsor or endorse this project. [mac-dial](https://github.com/andreasjhkarlsson/mac-dial) and [surface-dial-rust](https://github.com/Dicklesworthstone/surface-dial-rust) were useful references. Dial builds with system frameworks and no external package dependencies. See [trademarks and acknowledgments](NOTICE). The linked projects retain their own licenses.
 
 Use, modify and distribute the project under the [MIT license](LICENSE). Keep the copyright and permission notice with copies or substantial portions. Contributions are welcome. See the [development guide](Docs/Development.md).

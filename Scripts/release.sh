@@ -17,6 +17,7 @@ done
 test -x "$app/Contents/MacOS/Dial"
 test -s "$app/Contents/Resources/Dial.icns"
 test -s "$app/Contents/Resources/LICENSE"
+test -s "$app/Contents/Resources/NOTICE"
 for lang in en ru de es fr; do test -s "$app/Contents/Resources/$lang.lproj/Localizable.strings"; done
 mv "$check/$archive" .
 shasum -a 256 "$archive" > "$archive.sha256"
