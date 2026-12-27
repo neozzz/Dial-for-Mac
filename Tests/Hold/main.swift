@@ -131,3 +131,18 @@ playDraft.reset()
 playDraft.apply(to:&music)
 precondition(music.menuAppearance == nil && music.symbol(.play) == Action.play.symbol)
 print("Built-in name, icon, profile isolation, original action and reset passed")
+
+let previousTheme = controller.theme
+for (theme, name) in [(AppTheme.light, NSAppearance.Name.aqua), (.dark, .darkAqua), (.system, nil)] as [(AppTheme, NSAppearance.Name?)] {
+    let parent = controller.themeMenuItem()
+    let menu = parent.submenu!
+    let entry = menu.items.first { ($0.representedObject as? String) == theme.rawValue }!
+    precondition(app.sendAction(entry.action!, to: entry.target, from: entry))
+    precondition(controller.theme == theme && AppTheme.saved() == theme)
+    precondition(app.appearance?.name == name)
+    let updated = controller.themeMenuItem()
+    let checked = updated.submenu!.items.filter { $0.state == .on }
+    precondition(checked.count == 1 && checked[0].title == theme.title)
+}
+controller.theme = previousTheme
+print("Theme menu, checkmarks, app appearance and stored selection passed")

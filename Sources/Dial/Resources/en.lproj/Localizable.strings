@@ -267,3 +267,10 @@
 "Wake Dial within 10 seconds to test." = "Wake Dial within 10 seconds to test.";
 "Testing…" = "Testing…";
 "Test sent" = "Test sent";
+"Theme" = "Theme";
+"System" = "System";
+"Light" = "Light";
+"Dark" = "Dark";
+"Follow the macOS appearance automatically." = "Follow the macOS appearance automatically.";
+"Always use the light theme in Dial." = "Always use the light theme in Dial.";
+"Always use the dark theme in Dial." = "Always use the dark theme in Dial.";

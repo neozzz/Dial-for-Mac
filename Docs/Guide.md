@@ -22,6 +22,10 @@ Extract the ZIP, put Dial.app in Applications and open it there. Closing Setting
 3. In Dial, open **Settings → Setup** and enable Dial. Turn the knob and watch the preview. Wake a sleeping Dial by pressing or turning it.
 4. If input is blocked, review Input Monitoring in macOS Privacy & Security. To send shortcuts and other simulated input, review Accessibility. Quit and reopen Dial after changes.
 
+## Choose a theme
+
+In builds from source after v0.1.0, open **Settings → Setup → Theme** or **Dial → Theme** in the menu bar. **System** follows macOS automatically. **Light** and **Dark** apply to Dial only. The choice applies to all profiles and persists after restarting.
+
 ## Make a profile
 
 Click **+** above Profiles, choose an installed app, then open **Gestures**. New profiles copy Default without its shortcut library. The **… → Duplicate** command copies shortcuts too. Switch to the target app before testing. Apps with no matching profile use Default.

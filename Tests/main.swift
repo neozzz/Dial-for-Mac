@@ -333,3 +333,16 @@ if pulseTester.mode.enabled {
 pulseTester.test(0)
 precondition(pulseTester.testMessage == nil)
 print("Feedback test availability and wake cancellation passed")
+
+let themeSuite = "DialThemeTests." + UUID().uuidString
+let themeDefaults = UserDefaults(suiteName:themeSuite)!
+themeDefaults.set("unknown",forKey:AppTheme.key)
+precondition(AppTheme.saved(in:themeDefaults) == .system)
+for choice in AppTheme.allCases {
+    choice.save(in:themeDefaults)
+    precondition(AppTheme.saved(in:themeDefaults) == choice)
+}
+AppTheme.system.save(in:themeDefaults)
+precondition(themeDefaults.object(forKey:AppTheme.key) == nil)
+themeDefaults.removePersistentDomain(forName:themeSuite)
+print("Theme persistence, system reset and invalid value fallback passed")

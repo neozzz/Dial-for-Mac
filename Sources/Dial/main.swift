@@ -2,6 +2,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMenuDelegate {
+    @Published var theme = AppTheme.saved() {
+        didSet {
+            theme.save()
+            NSApp.appearance = theme.appearance
+        }
+    }
     @Published var language = AppLanguage.saved() {
         didSet {
             language.save()
@@ -59,6 +65,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
     private var previewGeneration = 0
     var active: Profile { profiles.first { $0.id == focus } ?? profiles[0] }
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.appearance = theme.appearance
         input.haptics.loadRules(from:profiles[0])
         // Refresh moved applications once, outside the gesture and rendering paths.
         for index in profiles.indices where profiles[index].id != "*" {
@@ -243,6 +250,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
     }
     func menuNeedsUpdate(_ menu:NSMenu) {
         guard menu === bar.menu else { return }
+        menu.appearance = theme.appearance
         menu.removeAllItems()
         menu.addItem(withTitle:tr(status),action:nil,keyEquivalent:"")
         menu.addItem(withTitle:tr("Profile · ") + active.displayName,action:nil,keyEquivalent:"")
@@ -250,6 +258,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         populate(menu,[.quieter,.louder,.play,.mute,.previous,.next])
         menu.addItem(.separator())
         menu.addItem(withTitle:enabled ? tr("Pause Dial") : tr("Resume Dial"),action:#selector(toggle),keyEquivalent:"").target = self
+        menu.addItem(themeMenuItem())
         menu.addItem(withTitle:tr("Settings…"),action:#selector(settings),keyEquivalent:",").target = self
         menu.addItem(withTitle:tr("Help"),action:#selector(showHelp),keyEquivalent:"").target = self
         menu.addItem(withTitle:tr("Quit Dial"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")

@@ -267,3 +267,10 @@
 "Wake Dial within 10 seconds to test." = "Разбудите Dial в течение 10 секунд для проверки.";
 "Testing…" = "Проверка…";
 "Test sent" = "Тестовый сигнал отправлен";
+"Theme" = "Тема";
+"System" = "Системная";
+"Light" = "Светлая";
+"Dark" = "Тёмная";
+"Follow the macOS appearance automatically." = "Автоматически менять тему вместе с macOS.";
+"Always use the light theme in Dial." = "Всегда использовать светлую тему в Dial.";
+"Always use the dark theme in Dial." = "Всегда использовать тёмную тему в Dial.";

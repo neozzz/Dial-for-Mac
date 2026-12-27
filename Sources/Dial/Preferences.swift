@@ -202,6 +202,18 @@ struct GlobalSettings: View {
                             }.labelsHidden().fixedSize()
                                 .buttonHint(tr("Use the system language or choose a language for Dial."))
                         }
+                        LabeledContent(tr("Theme")) {
+                            Picker(tr("Theme"),selection:$model.theme) {
+                                ForEach(AppTheme.allCases,id:\.self) { theme in
+                                    Text(theme.title).tag(theme)
+                                }
+                            }.pickerStyle(.segmented).labelsHidden()
+                                .segmentHints([
+                                    tr("Follow the macOS appearance automatically."),
+                                    tr("Always use the light theme in Dial."),
+                                    tr("Always use the dark theme in Dial.")
+                                ])
+                        }
                         LabeledContent(tr("Enable Dial")) {
                             Toggle(tr("Enable Dial"),isOn:$model.enabled).toggleStyle(.switch).controlSize(.small)
                                 .labelsHidden()
