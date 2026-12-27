@@ -7,6 +7,7 @@ struct GitHubRelease: Decodable {
 
     // Dial publishes numeric tags such as v0.1.0. Never follow URLs supplied in release metadata.
     static func components(_ value: String) -> [Int]? {
+        guard value.utf8.count < 64 else { return nil }
         let parts = value.dropFirst(value.hasPrefix("v") ? 1 : 0).split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }) else { return nil }
         let numbers = parts.compactMap { Int($0) }
@@ -61,7 +62,7 @@ final class UpdateChecker: ObservableObject {
     deinit { timer?.invalidate() }
 
     var available: String? {
-        guard let latest, GitHubRelease.newer(latest, than:installed) else { return nil }
+        guard !failed, !checking, let latest, GitHubRelease.newer(latest, than:installed) else { return nil }
         return latest
     }
 
@@ -131,7 +132,7 @@ final class UpdateChecker: ObservableObject {
         timer?.invalidate()
         timer = nil
         guard automatic, !checking, !installing else { return }
-        let delay = Self.delay(since:lastCheck, now:Date())
+        let delay = latest == nil ? 0 : Self.delay(since:lastCheck, now:Date())
         if delay == 0 { check() }
         else { schedule(after:delay) }
     }
@@ -143,7 +144,8 @@ final class UpdateChecker: ObservableObject {
 
     private func schedule(after delay: TimeInterval) {
         timer = Timer.scheduledTimer(withTimeInterval:delay, repeats:false) { [weak self] _ in
-            self?.schedule()
+            guard let self, self.automatic else { return }
+            self.check()
         }
     }
 
@@ -158,7 +160,7 @@ final class UpdateChecker: ObservableObject {
         request.setValue("application/vnd.github+json", forHTTPHeaderField:"Accept")
         request.setValue("Dial-for-Mac", forHTTPHeaderField:"User-Agent")
         session.dataTask(with:request) { [weak self] data, response, error in
-            let success = error == nil && (response as? HTTPURLResponse)?.statusCode == 200
+            let success = error == nil && response?.url?.scheme == "https" && (response as? HTTPURLResponse)?.statusCode == 200
             let tag = success ? data.flatMap(GitHubRelease.version) : nil
             DispatchQueue.main.async { [weak self] in self?.finish(tag) }
         }.resume()
@@ -171,7 +173,12 @@ final class UpdateChecker: ObservableObject {
             lastCheck = Date()
             defaults.set(tag, forKey:"lastReleaseTag")
             defaults.set(lastCheck, forKey:"lastReleaseCheck")
-        } else { failed = true }
+        } else {
+            failed = true
+            // A withdrawn release must not remain installable from the cached tag.
+            latest = nil
+            defaults.removeObject(forKey:"lastReleaseTag")
+        }
         if automatic { schedule(after:failed ? 3600 : 86400) }
         let completion = manualResult
         manualResult = nil

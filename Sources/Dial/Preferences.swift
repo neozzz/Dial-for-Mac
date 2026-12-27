@@ -56,8 +56,8 @@ struct Preferences: View {
             .accessibilityHidden(!model.sidebarVisible)
             VStack(spacing:0) {
                 PinnedPreview(model:model,profile:model.previewProfile)
-                if let index = model.profiles.firstIndex(where:{$0.id == model.selected}) {
-                    Editor(model:model,profile:$model.profiles[index]).id(model.selected)
+                if let profile = model.profiles.first(where:{$0.id == model.selected}) {
+                    Editor(model:model,profile:model.binding(for:profile)).id(profile.id)
                 } else {
                     GlobalSettings(model:model)
                 }
@@ -150,9 +150,10 @@ struct PinnedPreview: View {
                     VStack(alignment:.leading,spacing:6) {
                         Label(model.last.title,systemImage:model.last.icon).foregroundStyle(.secondary)
                         let action = profile.map[model.last] ?? Action.none
-                        Text(profile.title(action)).font(.title2.bold())
+                        Text(profile.title(action)).font(.title2.bold()).lineLimit(2)
+                            .help(profile.title(action))
                         Text(model.selected == nil ? tr("Previewing ") + profile.displayName + tr(" · Settings apply to all profiles.") : tr("Click a gesture icon to preview it without triggering the action."))
-                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                            .font(.callout).foregroundStyle(.secondary).lineLimit(3).fixedSize(horizontal:false,vertical:true)
                     }
                     Spacer(minLength:0)
                 }.padding(.horizontal,12).padding(.vertical,6)

@@ -76,7 +76,8 @@ enum OutputVolume {
             var value: Float32 = 0
             size = UInt32(MemoryLayout<Float32>.size)
             guard AudioObjectIsPropertySettable(device,&address,&writable) == noErr, writable.boolValue,
-                  AudioObjectGetPropertyData(device,&address,0,nil,&size,&value) == noErr else { continue }
+                  AudioObjectGetPropertyData(device,&address,0,nil,&size,&value) == noErr,
+                  value.isFinite, (0...1).contains(value) else { continue }
             if direction == 0 { return value }
             let old = value
             var next = motion
@@ -95,6 +96,10 @@ enum OutputVolume {
 struct RotationSettings: Codable, Equatable {
     var sensitivity = 1.0
     var acceleration = 0.0
+
+    var bounded: Self {
+        Self(sensitivity:min(2,max(0.25,sensitivity)), acceleration:min(1,max(0,acceleration)))
+    }
 }
 
 struct RotationTracker {

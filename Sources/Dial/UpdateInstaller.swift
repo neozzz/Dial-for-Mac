@@ -14,15 +14,21 @@ struct UpdateInstaller {
     let key: Data
 
     init(tag: String, installed: String, target: URL = Bundle.main.bundleURL) throws {
-        guard GitHubRelease.newer(tag, than:installed), tag.count < 64 else { throw InstallError.invalidBundle }
+        guard GitHubRelease.newer(tag, than:installed) else { throw InstallError.invalidBundle }
         self.target = target
         version = String(tag.dropFirst(tag.hasPrefix("v") ? 1 : 0))
         guard let url = URL(string:"https://github.com/neozzz/Dial-for-Mac/releases/download/\(tag)/Dial-\(version)-macOS-universal.zip"),
-              let keyURL = Bundle(url:target)?.url(forResource:"UpdatePublicKey",withExtension:"txt"),
-              let publicKey = Data(base64Encoded:try Data(contentsOf:keyURL),options:.ignoreUnknownCharacters),
-              publicKey.count == 32 else { throw InstallError.signature }
+              let publicKey = Self.publicKey(in:target) else { throw InstallError.signature }
         archive = url
         key = publicKey
+    }
+
+    private static func publicKey(in app: URL) -> Data? {
+        let file = app.appendingPathComponent("Contents/Resources/UpdatePublicKey.txt")
+        guard let text = try? String(contentsOf:file,encoding:.utf8),
+              let data = Data(base64Encoded:text.trimmingCharacters(in:.whitespacesAndNewlines)),
+              data.count == 32 else { return nil }
+        return data
     }
 
     private func fetch(_ url: URL, limit: Int, session: URLSession) async throws -> Data {
@@ -74,8 +80,10 @@ struct UpdateInstaller {
             let info = try Data(contentsOf:app.appendingPathComponent("Contents/Info.plist"))
             let plist = try PropertyListSerialization.propertyList(from:info,format:nil) as? [String:Any]
             guard plist?["CFBundleIdentifier"] as? String == "io.github.neozzz.Dial",
+                  plist?["CFBundlePackageType"] as? String == "APPL",
                   plist?["CFBundleShortVersionString"] as? String == version,
                   plist?["CFBundleExecutable"] as? String == "Dial",
+                  Self.publicKey(in:app) == key,
                   fm.isExecutableFile(atPath:app.appendingPathComponent("Contents/MacOS/Dial").path),
                   try app.resourceValues(forKeys:[.isSymbolicLinkKey]).isSymbolicLink != true
             else { throw InstallError.invalidBundle }
@@ -113,6 +121,11 @@ struct UpdateInstaller {
         configuration.activates = false
         let replacement = try await NSWorkspace.shared.openApplication(at:url,configuration:configuration)
         guard replacement.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              replacement.bundleURL?.resolvingSymlinksInPath().path == url.resolvingSymlinksInPath().path,
               !replacement.isTerminated else { throw InstallError.launch }
+        // Launch Services can report success before a startup failure. Keep the
+        // original bundle around briefly while the new process starts its run loop.
+        try? await Task.sleep(nanoseconds:1_000_000_000)
+        guard !replacement.isTerminated else { throw InstallError.launch }
     }
 }

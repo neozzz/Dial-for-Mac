@@ -42,7 +42,7 @@ struct WheelSelection {
     var count: Int { profile.items.count + 1 }
     var closeIndex: Int { count / 2 }
     func item(at i: Int) -> Action? {
-        if i == closeIndex { return nil }
+        guard (0..<count).contains(i), i != closeIndex else { return nil }
         return profile.items[i < closeIndex ? i : i - 1]
     }
     var action: Action? { item(at:index) }

@@ -177,6 +177,13 @@ marks.append(3)
 for _ in 0..<31 { precondition(marks.take() == 1) }
 precondition(marks.take() == 3 && marks.take() == nil)
 print("All 1378 grid transitions, boundary patterns and pulse buffer passed")
+precondition(volumeSignals(0.51,0.5,.half) == [nil])
+precondition(volumeSignals(0.49,0.5,.full) == [nil])
+precondition(volumeSignals(0.49,0.5625,.half) == [nil,nil,nil])
+precondition(volumeSignals(0.510,0.4375,.half) == [nil,nil,nil])
+precondition(volumeSignals(0.499999,0.53125,.half) == [nil])
+precondition(volumeSignals(.nan,0.5,.full).isEmpty)
+print("Off-grid volume changes and readback tolerance passed")
 
 import Cocoa
 func recorded(_ code:UInt16,_ chars:String,_ flags:NSEvent.ModifierFlags) -> RecordedShortcut? {
@@ -207,6 +214,45 @@ precondition(sourceProfile.withoutShortcuts.shortcuts?.isEmpty == true)
 let legacy = try JSONDecoder().decode(Action.self,from:Data("\"Volume up\"".utf8))
 precondition(legacy == .louder)
 print("Shortcut recording, key pair, isolation, editing, deletion and legacy decoding passed")
+
+func testProfileRecovery() throws {
+    let suite = "DialRecovery." + UUID().uuidString
+    let defaults = UserDefaults(suiteName:suite)!
+    defer { defaults.removePersistentDomain(forName:suite) }
+    for data in [Data("[]".utf8),Data("bad".utf8)] {
+        defaults.set(data,forKey:"profiles")
+        precondition(Profile.load(from:defaults).map(\.id) == ["*"])
+    }
+    var app = Profile()
+    app.id = "test.app"
+    app.shortcuts = [combo,combo]
+    app.menuHold = HoldSettings(duration:-2)
+    app.feedback = [combo.action.rawValue:FeedbackRule(pulses:Int.max,spacing:-2)]
+    app.items = [.play,.play,.menu,.none,combo.action]
+    app.map[.press] = Action(rawValue:"shortcut:deleted")
+    let appData = try JSONEncoder().encode(app)
+    let onlyApp = Data("[".utf8) + appData + Data("]".utf8)
+    defaults.set(onlyApp,forKey:"profiles")
+    precondition(Profile.load(from:defaults).map(\.id) == ["*","test.app"])
+    var fallback = Profile()
+    fallback.map[.press] = .mute
+    fallback.items = []
+    let fallbackData = try JSONEncoder().encode(fallback)
+    let corrupt = Data("[".utf8) + appData + Data(",null,".utf8) + fallbackData + Data(",".utf8) + appData + Data("]".utf8)
+    defaults.set(corrupt,forKey:"profiles")
+    let loaded = Profile.load(from:defaults)
+    precondition(defaults.data(forKey:"profilesBeforeRecovery") == corrupt)
+    precondition(loaded.map(\.id) == ["*","test.app"])
+    precondition(loaded[0].map[.press] == .mute && loaded[0].items == Profile().items)
+    precondition(loaded[1].items == [.play,combo.action] && loaded[1].shortcuts == [combo])
+    precondition(loaded[1].map[.press] == Action.none && loaded[1].menuHold?.duration == 0.25)
+    precondition(loaded[1].feedback?[combo.action.rawValue] == FeedbackRule(pulses:3))
+    precondition(HapticMode(pulses:Int.min).pulseReport[1] == 0)
+    precondition(HapticMode(pulses:Int.max).pulseReport[1] == 2)
+    precondition(RotationSettings(sensitivity:-1,acceleration:100).bounded == RotationSettings(sensitivity:0.25,acceleration:1))
+}
+try testProfileRecovery()
+print("Damaged profile recovery, stable IDs, valid controls and shortcut references passed")
 for n in 1...14 {
     var p = Profile()
     p.items = Array(Action.allCases.prefix(n))
@@ -455,5 +501,9 @@ let previousCheck = checker.lastCheck
 checker.check()
 waitForUpdate()
 precondition(checker.failed && checker.lastCheck == previousCheck && TestReleaseProtocol.requests == 2)
+precondition(checker.available == nil && checker.latest == nil)
+let afterFailure = UpdateChecker(defaults:updateDefaults,session:testSession,installed:"0.1.0")
+precondition(afterFailure.available == nil)
+precondition(GitHubRelease.components("v1.0." + String(repeating:"0",count:100)) == nil)
 updateDefaults.removePersistentDomain(forName:updateSuite)
 print("GitHub release parsing, scheduling, manual checks, persistence and HTTP errors passed")

@@ -47,8 +47,14 @@ The local release script signs when the matching key is available. GitHub Action
 swift Scripts/sign-update.swift ~/Downloads/Dial-0.1.1-macOS-universal.zip
 ```
 
-Attach the resulting `.zip.sig` file next to the identical ZIP and checksum before publishing. Re-sign if any byte changes. Never sign an untrusted artifact. The app expects the exact name `Dial-X.Y.Z-macOS-universal.zip` at tag `vX.Y.Z`, the original bundle identifier and a matching numeric version. It rejects unsigned releases, mismatched versions and downgrades. The updater requires a writable parent folder. It swaps bundles atomically and rolls back if Launch Services rejects the replacement. It cannot detect crashes after launch.
+Attach the resulting `.zip.sig` file next to the identical ZIP and checksum before publishing. Re-sign if any byte changes. Never sign an untrusted artifact. The app expects the exact name `Dial-X.Y.Z-macOS-universal.zip` at tag `vX.Y.Z`, the original bundle identifier and a matching numeric version. It rejects unsigned releases, mismatched versions and downgrades. The updater requires a writable parent folder. It swaps bundles atomically and rolls back if Launch Services rejects the replacement.
+
+The replacement must include the same public key so that the next update can be verified. Dial checks the launched app’s path and keeps the backup for one second to catch immediate exits. Later crashes do not trigger rollback.
 
 For a separate fork, point release URLs to your own repository and use a separate signing identity. The initialization command `swift Scripts/sign-update.swift --init` refuses to overwrite an existing key or public file. Existing clients cannot trust a new key without a trusted migration. Run `./Tests/Installer/run.sh --launch` to test download fixtures, signature validation, replacement, rollback and launching a disposable app.
+
+## Profile recovery
+
+Dial loads saved profiles individually. If a record cannot be decoded or its identifier is invalid or duplicated, Dial keeps the original data locally in `profilesBeforeRecovery` in macOS preferences. This backup may contain app paths and shortcut definitions. Do not include it in public bug reports.
 
 When reporting a problem, include the app version, macOS version, processor type, reproduction steps and expected behavior. Redact personal app names and shortcuts from screenshots.

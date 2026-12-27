@@ -20,6 +20,8 @@ test -s "$app/Contents/Resources/LICENSE"
 test -s "$app/Contents/Resources/NOTICE"
 cmp ../UpdatePublicKey.txt "$app/Contents/Resources/UpdatePublicKey.txt"
 for lang in en ru de es fr; do test -s "$app/Contents/Resources/$lang.lproj/Localizable.strings"; done
+# A rebuild with the same version must never inherit the previous ZIP's signature.
+if [[ -f "$archive.sig" ]]; then mv "$archive.sig" "$check/previous.sig"; fi
 mv "$check/$archive" .
 shasum -a 256 "$archive" > "$archive.sha256"
 shasum -a 256 -c "$archive.sha256"

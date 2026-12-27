@@ -6,6 +6,10 @@ struct HapticMode: Codable, Equatable {
     var spacing = 1
     var pulses = 1
 
+    var bounded: Self {
+        Self(enabled:enabled,spacing:FeedbackRule.validSpacing(spacing),pulses:min(3,max(1,pulses)))
+    }
+
     func report(original: [UInt8]) -> [UInt8] {
         var bytes = original
         // Suppress automatic clicks. The foreground profile decides which pulses to send.
@@ -13,7 +17,7 @@ struct HapticMode: Codable, Equatable {
         bytes[4] = 2
         return bytes
     }
-    var pulseReport: [UInt8] { [1,UInt8(pulses-1),3,80,0] }
+    var pulseReport: [UInt8] { [1,UInt8(bounded.pulses-1),3,80,0] }
 }
 
 enum DialReports {
@@ -44,7 +48,8 @@ final class Haptics: ObservableObject {
         let saved = UserDefaults.standard.data(forKey:"standardFeedback").flatMap {
             try? JSONDecoder().decode([String:FeedbackRule].self,from:$0)
         }
-        standardRules = (saved ?? defaultProfile.feedback ?? [:]).filter { FeedbackEvent.standardKeys.contains($0.key) }
+        standardRules = (saved ?? defaultProfile.feedback ?? [:])
+            .filter { FeedbackEvent.standardKeys.contains($0.key) }.mapValues(\.bounded)
     }
     func customRule(_ profile:Profile, _ key:String) -> FeedbackRule? {
         FeedbackEvent.standardKeys.contains(key) ? standardRules[key] : profile.feedback?[key]
@@ -54,7 +59,7 @@ final class Haptics: ObservableObject {
     }
     @Published var status = "Waiting for Dial"
     @Published var mode = UserDefaults.standard.data(forKey:"haptics").flatMap {
-        try? JSONDecoder().decode(HapticMode.self,from:$0)
+        try? JSONDecoder().decode(HapticMode.self,from:$0).bounded
     } ?? HapticMode() {
         didSet {
             UserDefaults.standard.set(try? JSONEncoder().encode(mode),forKey:"haptics")
@@ -72,6 +77,7 @@ final class Haptics: ObservableObject {
     private var markTimer: Timer?
     func cancelMarks() {
         marks = MarkBuffer()
+        nextPulse = nil
         markTimer?.invalidate()
         markTimer = nil
     }
@@ -213,6 +219,11 @@ struct MarkBuffer {
 struct FeedbackRule: Codable, Equatable {
     var pulses: Int
     var spacing = 1
+
+    static func validSpacing(_ value:Int) -> Int { [1,2,3,4,6].contains(value) ? value : 1 }
+    var bounded: Self {
+        Self(pulses:min(3,max(0,pulses)),spacing:Self.validSpacing(spacing))
+    }
 }
 enum FeedbackEvent {
     static let minimum = "Volume minimum"
@@ -224,18 +235,19 @@ enum FeedbackEvent {
     static let standardKeys = Set(actions.map(\.rawValue) + special)
     // Only actual level transitions count toward the profile's feedback interval.
     static func volume(from: Double, to: Double, mode: VolumeStep, everyMark:Bool = false, emit: (String?) -> Void) {
-        guard abs(from - to) > 0.0001 else { return }
-        if everyMark && mode != .curve {
-            let start = Int((from*mode.ticks).rounded())
-            let end = Int((to*mode.ticks).rounded())
-            let crossed = abs(end-start)
-            if crossed > 1 {
-                for _ in 1..<crossed { emit(nil) }
-            }
+        let tolerance = 0.0001
+        guard (0...1).contains(from), (0...1).contains(to), abs(from - to) > tolerance else { return }
+        if mode != .curve {
+            // A keyboard or external mixer may have left the volume between ticks.
+            // Count marks in the direction of travel, excluding the starting mark.
+            let start = to > from ? floor((from+tolerance)*mode.ticks) : ceil((from-tolerance)*mode.ticks)
+            let end = to > from ? floor((to+tolerance)*mode.ticks) : ceil((to-tolerance)*mode.ticks)
+            let crossed = Int(abs(end-start))
+            guard crossed > 0 else { return }
+            if everyMark { for _ in 1..<crossed { emit(nil) } }
         }
         if to <= 0 { emit(minimum); return }
         if to >= 1 { emit(maximum); return }
-        guard mode.quantize(from) != mode.quantize(to) else { return }
         emit(nil)
     }
 }

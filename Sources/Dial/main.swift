@@ -43,9 +43,33 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
     @Published var status = "Waiting for Surface Dial"
     let wheel = RadialMenu()
     @Published var previewActions: [String:Action] = [:]
-    @Published var enabled = true { didSet { if !enabled { input.haptics.cancelMarks(); input.cancelHold(); wheel.close() } } }
-    @Published var profiles = (UserDefaults.standard.data(forKey:"profiles").flatMap { try? JSONDecoder().decode([Profile].self,from:$0) } ?? [Profile()]) {
-        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(profiles),forKey:"profiles") }
+    @Published var enabled = true {
+        didSet {
+            guard enabled != oldValue else { return }
+            input.cancelHold()
+            input.haptics.cancelMarks()
+            rotation = RotationTracker()
+            if !enabled {
+                testing = false
+                wheel.close()
+            }
+        }
+    }
+    @Published var profiles = Profile.load() {
+        didSet {
+            if let data = try? JSONEncoder().encode(profiles) {
+                UserDefaults.standard.set(data,forKey:"profiles")
+            }
+        }
+    }
+    // SwiftUI can retain an editor during deletion or while a panel closes.
+    // A shifted array index must never redirect an edit to another application.
+    func binding(for profile: Profile) -> Binding<Profile> {
+        Binding(get: { self.profiles.first { $0.id == profile.id } ?? profile }, set: { edited in
+            guard edited.id == profile.id,
+                  let index = self.profiles.firstIndex(where:{ $0.id == profile.id }) else { return }
+            self.profiles[index] = edited
+        })
     }
     @Published var selected: String? = "*" {
         didSet {
@@ -122,6 +146,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         }
     }
     @objc func changed() {
+        rotation = RotationTracker()
         input.haptics.cancelMarks()
         input.cancelHold()
         wheel.close()
@@ -183,7 +208,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         try? JSONDecoder().decode([String:RotationSettings].self,from:$0)
     } ?? [:])
     var tuning: RotationSettings {
-        get { tunings[curve.rawValue] ?? RotationSettings() }
+        get { tunings[curve.rawValue]?.bounded ?? RotationSettings() }
         set {
             tunings[curve.rawValue] = newValue
             UserDefaults.standard.set(try? JSONEncoder().encode(tunings),forKey:"tunings")
@@ -207,9 +232,13 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
             }
             return
         }
-        let steps = direction == 0 ? 0 : rotation.steps(direction,at:ProcessInfo.processInfo.systemUptime,settings:tuning)
+        let p = active
+        let a = p.map[g] ?? Action.none
+        let silent = testing && window?.isKeyWindow == true
+        let adjustsVolume = silent || a == .louder || a == .quieter
+        let steps = direction == 0 || !adjustsVolume ? 0 : rotation.steps(direction,at:ProcessInfo.processInfo.systemUptime,settings:tuning)
         let perMark = direction != 0 && stepMode != .curve && input.haptics.everyMark
-        if testing && window?.isKeyWindow == true {
+        if silent {
             let profile = previewProfile
             let old = previewLevel
             previewPosition = min(48,max(0,previewPosition + steps))
@@ -222,8 +251,6 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
             }
             return
         }
-        let p = active
-        let a = p.map[g] ?? .none
         if a == .menu {
             showWheel(p,preview:false)
         } else {

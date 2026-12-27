@@ -148,6 +148,47 @@ struct RecordedShortcut: Codable, Identifiable, Equatable {
 }
 
 extension Profile {
+    // Keep valid neighbours when an older or damaged profile cannot be decoded.
+    private struct Stored: Decodable {
+        let value: Profile?
+        init(from decoder: Decoder) { value = try? Profile(from: decoder) }
+    }
+
+    static func load(from defaults: UserDefaults = .standard) -> [Profile] {
+        guard let data = defaults.data(forKey:"profiles") else { return [Profile()] }
+        let entries = try? JSONDecoder().decode([Stored].self,from:data)
+        var fallback = Profile()
+        var apps: [Profile] = []
+        var ids = Set<String>()
+        for entry in entries ?? [] {
+            guard var profile = entry.value, !profile.id.isEmpty,
+                  ids.insert(profile.id).inserted else { continue }
+            var shortcutIDs = Set<UUID>()
+            profile.shortcuts = profile.shortcuts?.filter { shortcutIDs.insert($0.id).inserted }
+            profile.feedback = profile.feedback?.mapValues(\.bounded)
+            let valid = Set(profile.actions)
+            for gesture in Gesture.allCases {
+                if let action = profile.map[gesture], !valid.contains(action) {
+                    profile.map[gesture] = Action.none
+                }
+            }
+            var used = Set<Action>()
+            profile.items = Array(profile.items.filter {
+                valid.contains($0) && $0 != .none && $0 != .menu && used.insert($0).inserted
+            }.prefix(14))
+            if profile.items.isEmpty { profile.items = Profile().items }
+            if let duration = profile.menuHold?.duration {
+                profile.menuHold?.duration = min(2,max(0.25,duration))
+            }
+            if profile.id == "*" { fallback = profile }
+            else { apps.append(profile) }
+        }
+        if entries == nil || entries?.count != ids.count {
+            defaults.set(data,forKey:"profilesBeforeRecovery")
+        }
+        return [fallback] + apps
+    }
+
     var displayName: String {
         if id == "*" { return tr("Default") }
         guard !path.isEmpty else { return id }

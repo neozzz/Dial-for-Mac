@@ -53,6 +53,20 @@ precondition(events.last == .hold)
 report(0)
 precondition(events == [.press,.heldLeft,.hold])
 print("Timer, release, cancellation, short press and held rotation passed")
+var presses: [Bool] = []
+reader.onButton = { presses.append($0) }
+controller.enabled = false
+report(1)
+controller.enabled = true
+report(0)
+precondition(events == [.press,.heldLeft,.hold])
+report(1)
+reader.stop()
+waitFor(0.35)
+report(0)
+precondition(events == [.press,.heldLeft,.hold] && presses == [true,false,true,false])
+reader.onButton = { _ in }
+print("Held button cancellation when resuming and stopping input passed")
 controller.syncVolume(0.625)
 precondition(controller.live && controller.previewLevel == 0.625)
 precondition(abs(controller.curve.level(controller.previewPosition/48)-0.625) < 1e-8)
@@ -190,3 +204,25 @@ precondition(controller.selected == nil && controller.settingsTab == .help && sh
 shown.close()
 NSStatusBar.system.removeStatusItem(controller.bar)
 print("Menu grouping and Show Dial window restoration passed")
+
+func checkProfileBindings() {
+    let saved = UserDefaults.standard.data(forKey:"profiles")
+    defer { UserDefaults.standard.set(saved,forKey:"profiles") }
+    var first = Profile()
+    first.id = "first.app"
+    var last = Profile()
+    last.id = "last.app"
+    controller.profiles = [Profile(), first, last]
+    controller.selected = last.id
+    let removed = controller.binding(for:first)
+    let surviving = controller.binding(for:last)
+    controller.removeProfile(first.id)
+    removed.wrappedValue.menuScale = 1.8
+    precondition(surviving.wrappedValue.menuScale == nil)
+    surviving.wrappedValue.menuScale = 1.2
+    precondition(controller.profiles[1].id == last.id && controller.profiles[1].wheelScale == 1.2)
+    controller.removeProfile(last.id)
+    precondition(surviving.wrappedValue.id == last.id && controller.selected == "*")
+}
+checkProfileBindings()
+print("Profile bindings survive index shifts and ignore edits after deletion")
