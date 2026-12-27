@@ -6,6 +6,10 @@ Turn a Microsoft Surface Dial into a volume knob, media controller and shortcut 
 
 **[Download a release](https://github.com/neozzz/Dial-for-Mac/releases)** · [Quick start](Docs/Guide.md) · [Инструкция на русском](Docs/Guide.ru.md) · [Build and test](Docs/Development.md) · [MIT license](LICENSE)
 
+| Radial menu · Dark | Volume settings · Light |
+| :---: | :---: |
+| ![Radial menu with four media controls and a close button](Docs/Images/Radial.png) | ![Logarithmic volume curve with half-segment snapping](Docs/Images/Volume.png) |
+
 ## Try it
 
 | Gesture | Default result |
