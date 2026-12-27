@@ -1,0 +1,45 @@
+# Getting started with Dial
+
+[Overview](../README.md) · [Русский](Guide.ru.md)
+
+## Verify the download
+
+Download the universal ZIP and matching .sha256 file from the same [release](https://github.com/neozzz/Dial-for-Mac/releases). For version 0.1.0, open Terminal and run
+
+```sh
+cd ~/Downloads
+shasum -a 256 -c Dial-0.1.0-macOS-universal.zip.sha256
+```
+
+Expect **OK**. Stop if the checksum differs. A checksum detects a mismatched file but cannot establish who published it. This release has a local ad hoc signature and no Developer ID or Apple notarization. If macOS cannot verify the developer, review [Apple’s opening guidance](https://support.apple.com/en-us/102445) or [build from reviewed source](Development.md). Keep Gatekeeper enabled. Never ignore a malware warning.
+
+Extract the ZIP, put Dial.app in Applications and open it there. Closing Settings leaves the menu bar utility running. For updates, quit Dial first, replace the app and reopen it. Permission prompts may recur. To uninstall, choose **Quit Dial**, remove permissions and move the app to Trash. Local preferences remain on the Mac.
+
+## Pair and check
+
+1. Turn on Bluetooth. Remove the Dial’s base and check both AAA batteries and the insulating tab.
+2. Hold the small pairing button until the light flashes. Choose **Surface Dial → Connect** in Bluetooth settings.
+3. In Dial, open **Settings → Setup** and enable Dial. Turn the knob and watch the preview. Wake a sleeping Dial by pressing or turning it.
+4. If input is blocked, review Input Monitoring in macOS Privacy & Security. To send shortcuts and other simulated input, review Accessibility. Quit and reopen Dial after changes.
+
+## Make a profile
+
+Click **+** above Profiles, choose an installed app, then open **Gestures**. New profiles copy Default without its shortcut library. The **… → Duplicate** command copies shortcuts too. Switch to the target app before testing. Apps with no matching profile use Default.
+
+For example, open a browser profile and map left and right to Back and Forward. In another profile, click **+** beside Keyboard shortcuts and record a combination that already works from the keyboard. Save it, then use **Name & icon** and **Action feedback**. Assign it to a gesture or add it to the wheel. The pencil edits a shortcut, and the circular arrows record new keys.
+
+In **Radial menu**, set the opening delay and choose whether the menu opens during the hold or on release. Click a gap to add, right-click an icon to edit, or drag two icons to swap. Preview mode runs no actions. In the live wheel, turn to highlight and press to confirm.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Three flashes, then nothing | Check for a previously paired nearby host, disconnect there, check batteries and pair again. |
+| Connected but gestures do nothing | Quit other Dial utilities. Check Input Monitoring and Enable Dial, then relaunch. |
+| Wrong action | Check the active profile in the menu bar. Some commands depend on keyboard layout or app support. |
+| No change in volume | Turn off silent testing. Check whether the output responds to the Mac volume keys. Some displays and audio interfaces require hardware volume controls. |
+| Volume changes without a system indicator | The optional macOS indicator may be unavailable. Dial can still adjust supported outputs. |
+| No vibration | Enable Haptics, click Test and wake the Dial within ten seconds if prompted. Check Settings → Action feedback or the shortcut’s pencil. With snapping enabled, cross a volume mark. |
+| Another utility cannot see the Dial | Quit Dial. Pausing actions keeps the device open. |
+
+Built-in Help is available from the menu bar or **Settings → Help**.
