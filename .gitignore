@@ -13,3 +13,4 @@ dist/
 *.mobileprovision
 .env*
 /AGENTS.md
+*.key

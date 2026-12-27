@@ -166,3 +166,27 @@ precondition(login.menuItem().state == .on)
 login.setEnabled(false)
 precondition(login.menuItem().state == .off)
 print("Login item menu action, settings sync and external changes passed")
+
+controller.bar = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
+let dialMenu = NSMenu()
+controller.bar.menu = dialMenu
+controller.menuNeedsUpdate(dialMenu)
+let groups = dialMenu.items.split(whereSeparator: { $0.isSeparatorItem })
+precondition(groups.count == 7 && groups.last?.last?.title == tr("Quit Dial"))
+let show = groups[1].first!
+precondition(show.title == tr("Show Dial"))
+controller.selected = "*"
+controller.profileTab = .radial
+precondition(app.sendAction(show.action!,to:show.target,from:show))
+let shown = controller.window!
+shown.close()
+precondition(app.sendAction(show.action!,to:show.target,from:show))
+precondition(controller.window === shown && shown.isVisible)
+precondition(controller.selected == "*" && controller.profileTab == .radial)
+controller.showHelp()
+shown.close()
+controller.showDial()
+precondition(controller.selected == nil && controller.settingsTab == .help && shown.isVisible)
+shown.close()
+NSStatusBar.system.removeStatusItem(controller.bar)
+print("Menu grouping and Show Dial window restoration passed")

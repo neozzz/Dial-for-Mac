@@ -18,7 +18,13 @@ test -x "$app/Contents/MacOS/Dial"
 test -s "$app/Contents/Resources/Dial.icns"
 test -s "$app/Contents/Resources/LICENSE"
 test -s "$app/Contents/Resources/NOTICE"
+cmp ../UpdatePublicKey.txt "$app/Contents/Resources/UpdatePublicKey.txt"
 for lang in en ru de es fr; do test -s "$app/Contents/Resources/$lang.lproj/Localizable.strings"; done
 mv "$check/$archive" .
 shasum -a 256 "$archive" > "$archive.sha256"
 shasum -a 256 -c "$archive.sha256"
+if [[ -f "$HOME/Library/Application Support/Dial Release Signing/ed25519.key" ]]; then
+  (cd .. && swift Scripts/sign-update.swift "dist/$archive")
+else
+  echo "Before publishing, sign the exact ZIP on the release Mac and attach its .sig file."
+fi

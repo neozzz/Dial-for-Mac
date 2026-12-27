@@ -142,10 +142,15 @@ final class DialInput {
         }
     }
 
-    deinit {
+    func stop() {
+        cancelHold()
+        haptics.connect(nil)
         if let manager {
             IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
             IOHIDManagerClose(manager, Self.options)
+            self.manager = nil
+            decoder = DialDecoder()
         }
     }
+    deinit { stop() }
 }

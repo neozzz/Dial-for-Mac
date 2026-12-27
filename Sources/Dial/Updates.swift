@@ -31,6 +31,10 @@ final class UpdateChecker: ObservableObject {
     private let session: URLSession
     private var timer: Timer?
     private var manualResult: (() -> Void)?
+    var beforeRestart: (() -> Void)?
+    var resumeInput: (() -> Void)?
+    @Published private(set) var phase: String?
+    var installing: Bool { phase != nil }
     let installed: String
     @Published private(set) var checking = false
     @Published private(set) var failed = false
@@ -62,6 +66,7 @@ final class UpdateChecker: ObservableObject {
     }
 
     var message: String {
+        if let phase { return tr(phase) }
         if checking { return tr("Checking for updates…") }
         if failed { return tr("Could not check GitHub for updates. Try again later.") }
         if let available { return tr("Dial %@ is available.", available) }
@@ -69,15 +74,63 @@ final class UpdateChecker: ObservableObject {
         return tr("Installed version: %@", installed)
     }
 
-    func openRelease() {
-        guard let available, let url = URL(string:"https://github.com/neozzz/Dial-for-Mac/releases/tag/" + available) else { return }
-        NSWorkspace.shared.open(url)
+    func prompt() {
+        guard !checking, !installing else { return }
+        let alert = NSAlert()
+        let tag = available
+        alert.messageText = tag.map { tr("Dial %@ is available.", $0) } ?? message
+        if tag != nil {
+            alert.informativeText = tr("Dial will download and verify the update, then restart. Your profiles and settings will be kept.")
+            alert.addButton(withTitle:tr("Install and Restart"))
+            alert.addButton(withTitle:tr("Cancel")).keyEquivalent = "\u{1b}"
+        }
+        NSApp.activate(ignoringOtherApps:true)
+        guard alert.runModal() == .alertFirstButtonReturn, let tag, tag == available, !installing else { return }
+        phase = "Downloading update…"
+        timer?.invalidate()
+        Task { @MainActor in
+            do {
+                let installer = try UpdateInstaller(tag:tag,installed:installed)
+                let (data, signature) = try await installer.download(session:session)
+                phase = "Verifying update…"
+                let staged = try await Task.detached {
+                    try installer.stage(data,signature:signature)
+                }.value
+                phase = "Restarting Dial…"
+                beforeRestart?()
+                try await UpdateInstaller.replace(installer.target,with:staged) {
+                    try await UpdateInstaller.relaunch(installer.target)
+                }
+                NSApp.terminate(nil)
+            } catch {
+                if phase == "Restarting Dial…" { resumeInput?() }
+                let step = phase
+                phase = nil
+                let failure = NSAlert()
+                failure.messageText = tr("Update failed")
+                switch error {
+                case InstallError.location:
+                    failure.informativeText = tr("Dial needs a writable location. Move it to Applications and try again.")
+                case InstallError.launch:
+                    failure.informativeText = tr("The new version could not start. The previous version was restored.")
+                case InstallError.recovery(let url):
+                    failure.informativeText = tr("The previous version could not be restored. Backup: %@",url.path)
+                default:
+                    failure.informativeText = step == "Downloading update…"
+                        ? tr("Could not download the update and its signature. Try again later.")
+                        : tr("The update could not be verified. Your app was not replaced.")
+                }
+                NSApp.activate(ignoringOtherApps:true)
+                failure.runModal()
+                schedule()
+            }
+        }
     }
 
     func schedule() {
         timer?.invalidate()
         timer = nil
-        guard automatic, !checking else { return }
+        guard automatic, !checking, !installing else { return }
         let delay = Self.delay(since:lastCheck, now:Date())
         if delay == 0 { check() }
         else { schedule(after:delay) }
@@ -95,6 +148,7 @@ final class UpdateChecker: ObservableObject {
     }
 
     func check(completion: (() -> Void)? = nil) {
+        guard !installing else { return }
         if let completion { manualResult = completion }
         guard !checking else { return }
         timer?.invalidate()
@@ -142,11 +196,11 @@ struct UpdateSettings: View {
                 }
             }
             Spacer()
-            if updates.checking {
+            if updates.checking || updates.installing {
                 ProgressView().controlSize(.small)
-            } else if updates.available != nil && !updates.failed {
-                Button(tr("View on GitHub")) { updates.openRelease() }
-                    .buttonHint(tr("Open the release page in your browser."))
+            } else if updates.available != nil {
+                Button(tr("Install Update…")) { updates.prompt() }
+                    .buttonHint(tr("Download, verify and restart Dial after confirmation."))
             } else {
                 Button(tr("Check now")) { updates.check() }
                     .buttonHint(tr("Check GitHub for a newer version of Dial."))
@@ -157,20 +211,8 @@ struct UpdateSettings: View {
 
 extension Controller {
     @objc func checkForUpdates() {
-        updates.check { [weak self] in
-            guard let self else { return }
-            let alert = NSAlert()
-            alert.messageText = self.updates.message
-            let available = !self.updates.failed && self.updates.available != nil
-            if available {
-                alert.informativeText = tr("Installed version: %@", self.updates.installed)
-                alert.addButton(withTitle:tr("View on GitHub"))
-                alert.addButton(withTitle:tr("Cancel"))
-            }
-            NSApp.activate(ignoringOtherApps:true)
-            if alert.runModal() == .alertFirstButtonReturn && available { self.updates.openRelease() }
-        }
+        updates.check { [weak self] in self?.updates.prompt() }
     }
 
-    @objc func openUpdate() { updates.openRelease() }
+    @objc func openUpdate() { updates.prompt() }
 }

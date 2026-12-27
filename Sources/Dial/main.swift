@@ -97,6 +97,11 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
             self.buttonDown = down
         }
         input.start()
+        updates.beforeRestart = { [weak self] in
+            self?.wheel.close()
+            self?.input.stop()
+        }
+        updates.resumeInput = { [weak self] in self?.input.start() }
         updates.schedule()
         let firstLaunch = !UserDefaults.standard.bool(forKey:"opened")
         if CommandLine.arguments.contains("--settings") || (firstLaunch && SMAppService.mainApp.status != .enabled) {
@@ -260,19 +265,29 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
         menu.addItem(withTitle:tr(status),action:nil,keyEquivalent:"")
         menu.addItem(withTitle:tr("Profile · ") + active.displayName,action:nil,keyEquivalent:"")
         menu.addItem(.separator())
-        populate(menu,[.quieter,.louder,.play,.mute,.previous,.next])
-        menu.addItem(.separator())
+        menu.addItem(withTitle:tr("Show Dial"),action:#selector(showDial),keyEquivalent:"").target = self
         menu.addItem(withTitle:enabled ? tr("Pause Dial") : tr("Resume Dial"),action:#selector(toggle),keyEquivalent:"").target = self
-        menu.addItem(loginItem.menuItem())
-        menu.addItem(themeMenuItem())
+        menu.addItem(.separator())
+        populate(menu,[.louder,.quieter,.mute])
+        menu.addItem(.separator())
+        populate(menu,[.play,.previous,.next])
+        menu.addItem(.separator())
         menu.addItem(withTitle:tr("Settings…"),action:#selector(settings),keyEquivalent:",").target = self
-        if let tag = updates.available {
-            menu.addItem(withTitle:tr("Dial %@ is available.", tag),action:#selector(openUpdate),keyEquivalent:"").target = self
+        menu.addItem(themeMenuItem())
+        menu.addItem(loginItem.menuItem())
+        menu.addItem(.separator())
+        if updates.installing {
+            menu.addItem(withTitle:updates.message, action:nil, keyEquivalent:"")
+        } else {
+            if let tag = updates.available, !updates.checking {
+                menu.addItem(withTitle:tr("Install Dial %@…",tag),action:#selector(openUpdate),keyEquivalent:"").target = self
+            }
+            menu.addItem(withTitle:tr(updates.checking ? "Checking for updates…" : "Check for Updates…"),
+                         action:updates.checking ? nil : #selector(checkForUpdates),keyEquivalent:"").target = self
         }
-        menu.addItem(withTitle:tr(updates.checking ? "Checking for updates…" : "Check for Updates…"),
-                     action:updates.checking ? nil : #selector(checkForUpdates),keyEquivalent:"").target = self
         menu.addItem(withTitle:tr("Help"),action:#selector(showHelp),keyEquivalent:"").target = self
-        menu.addItem(withTitle:tr("Quit Dial"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        menu.addItem(.separator())
+        menu.addItem(withTitle:tr("Quit Dial"),action:updates.installing ? nil : #selector(NSApplication.terminate(_:)),keyEquivalent:"q")
     }
     @objc func toggle() { enabled.toggle() }
     @objc func showHelp() {
@@ -281,6 +296,9 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
     }
     @objc func settings() {
         selected = nil
+        showDial()
+    }
+    @objc func showDial() {
         if window == nil {
             let w = PreferencesWindow(contentRect:NSRect(x:0,y:0,width:810,height:762),
                              styleMask:[.titled,.closable,.miniaturizable,.resizable,.fullSizeContentView],backing:.buffered,defer:false)
@@ -306,6 +324,7 @@ final class Controller: NSObject, NSApplicationDelegate, ObservableObject, NSMen
             window = w
         }
         NSApp.activate(ignoringOtherApps:true)
+        if window?.isMiniaturized == true { window?.deminiaturize(nil) }
         window?.makeKeyAndOrderFront(nil)
     }
     func removeProfile(_ id:String) {

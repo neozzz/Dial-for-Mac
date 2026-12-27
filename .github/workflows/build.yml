@@ -33,6 +33,7 @@ jobs:
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/Dial.app/Contents/Info.plist)
           test "$GITHUB_REF_NAME" = "v$version"
           archive="dist/Dial-$version-macOS-universal.zip"
+          echo "Before publishing, verify the draft ZIP and attach its .zip.sig from the signing Mac. See Docs/Development.md." >> "$GITHUB_STEP_SUMMARY"
           gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Dial for Mac $version" \
             --notes "Download the universal ZIP for macOS 14 or later. Extract Dial.app and move it to Applications. This build is ad hoc signed and has no Apple notarization. See the installation guide in the README before opening."

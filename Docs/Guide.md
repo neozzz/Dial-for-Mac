@@ -13,7 +13,7 @@ shasum -a 256 -c Dial-0.1.0-macOS-universal.zip.sha256
 
 Expect **OK**. Stop if the checksum differs. A checksum detects a mismatched file but cannot establish who published it. This release has a local ad hoc signature and no Developer ID or Apple notarization. If macOS cannot verify the developer, review [Apple’s opening guidance](https://support.apple.com/en-us/102445) or [build from reviewed source](Development.md). Keep Gatekeeper enabled. Never ignore a malware warning.
 
-Extract the ZIP, put Dial.app in Applications and open it there. Closing Settings leaves the menu bar utility running. For updates, quit Dial first, replace the app and reopen it. Permission prompts may recur. To uninstall, choose **Quit Dial**, remove permissions and move the app to Trash. Local preferences remain on the Mac.
+Extract the ZIP, put Dial.app in Applications and open it there. Closing Settings leaves the menu bar utility running. For manual updates, quit Dial first, replace the app and reopen it. Permission prompts may recur. To uninstall, choose **Quit Dial**, remove permissions and move the app to Trash. Local preferences remain on the Mac.
 
 ## Pair and check
 
@@ -26,7 +26,9 @@ Extract the ZIP, put Dial.app in Applications and open it there. Closing Setting
 
 In builds from source after v0.1.0, choose **Check for Updates…** in the Dial menu or **Check now** in **Settings → Setup**. Enable **Check for updates automatically** to check daily while Dial runs. The first check runs when enabled unless there is a recent result. Failed background checks retry after an hour. Automatic checks are off by default.
 
-When a newer stable release is available, open its GitHub page from Setup or the Dial menu. Follow the download verification instructions above. Dial never downloads or installs a new app automatically.
+When a newer stable release is available, select **Install Update…** in Setup or **Install Dial…** in the menu bar. Confirm **Install and Restart**. Dial downloads the ZIP and its detached signature, verifies both the archive and the app, and restarts in place. Settings and profiles stay in macOS preferences. Background checks never install anything.
+
+The original v0.1.0 download lacks this updater. Install a build with the updater manually once. Only newer releases with a matching signature can be installed in the app. If the signature is missing or invalid, stop and wait for a corrected release. If the current folder is read-only, move Dial to a writable Applications folder. macOS may ask you to review Input Monitoring, Accessibility or login settings after a replacement.
 
 ## Launch at login
 

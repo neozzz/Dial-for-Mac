@@ -19,6 +19,11 @@ run_test() {
 }
 run_test Tests/main.swift core
 if [[ "${1:-}" == --ui ]]; then
+  ./Tests/Installer/run.sh --launch
+else
+  ./Tests/Installer/run.sh
+fi
+if [[ "${1:-}" == --ui ]]; then
   run_test Tests/Radial/main.swift radial
   run_test Tests/Hold/main.swift hold
 fi

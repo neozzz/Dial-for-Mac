@@ -32,7 +32,7 @@ for catalog in Sources/Dial/Resources/*.lproj; do
   mkdir -p "$contents/Resources/$(basename "$catalog")"
   cp "$catalog/Localizable.strings" "$contents/Resources/$(basename "$catalog")/"
 done
-cp Artwork/Dial.icns LICENSE NOTICE "$contents/Resources/"
+cp Artwork/Dial.icns LICENSE NOTICE UpdatePublicKey.txt "$contents/Resources/"
 cat > "$contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
